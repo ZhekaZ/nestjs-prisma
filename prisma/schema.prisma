@@ -1,0 +1,105 @@
+  generator client {
+    provider = "prisma-client"
+    output   = "../src/generated/prisma"
+  }
+
+  datasource db {
+    provider = "postgresql"
+    // url = env("DATABASE_URL")
+  }
+
+  model User {
+    id String @id  @default(uuid())
+
+    email String @unique
+    password String
+
+    name String
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    @@map("users")
+  }
+
+  model Movie {
+    id String @id @default(uuid(4))
+
+    title String
+    description String?
+    releaseYear Int @map("release_year")
+
+    rating Float @default(0.0)
+
+    isAvailable Boolean @default(false) @map("is_available")
+
+    genre Genre @default(DRAMA)
+
+    poster MoviePoster? @relation(fields: [posterId], references: [id])
+    posterId String? @unique @map("poster_id")
+
+    actors Actor[] @relation("movie_actors")
+
+    reviews Review[] @relation("movie_reviews")
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    // @@index([releaseYear, title])
+    @@map("movies")
+  }
+
+  // one to one example
+  model MoviePoster {
+    id String @id @default(uuid(4))
+
+    url String
+
+    movie Movie? @relation
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    @@map("movie_posters")
+  }
+
+  // one to many example
+  model Review {
+    id String @id @default(uuid(4))
+
+    text String
+
+    rating Decimal @default(0.0)
+
+    movie Movie @relation("movie_reviews", fields: [movieId], references: [id], onDelete: Cascade)
+    movieId String @map("movie_id")
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    // @@unique([movieId, userId]) // 1 user only 1 review
+    @@map("reviews")
+  }
+
+  // many to many example
+  model Actor {
+    id String @id @default(uuid(4))
+
+    name String
+
+    movies Movie[] @relation("movie_actors")
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    @@map("actors")
+  }
+
+  enum Genre {
+    ACTION
+    COMEDY
+    DRAMA
+    HORROR
+
+    @@map("enum_genres")
+  }

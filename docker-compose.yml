@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:latest
+    container_name: shop-postgres
+    restart: always
+    environment:
+#      POSTGRES_DB: shop
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    networks:
+      - nestjs-course
+
+  postgres-prisma:
+    image: postgres:latest
+    container_name: shop-postgres-prisma
+    restart: always
+    environment:
+      POSTGRES_USER: ${PRISMA_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${PRISMA_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${PRISMA_POSTGRES_DB}
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_prisma_data:/var/lib/postgresql
+    networks:
+      - nestjs-course
+
+volumes:
+  postgres_data:
+  postgres_prisma_data:
+
+networks:
+  nestjs-course:
