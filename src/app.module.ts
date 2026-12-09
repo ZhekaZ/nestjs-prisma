@@ -2,9 +2,8 @@ import { type MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
-// import { TaskModule } from './task/task.module.js';
 import { MovieModule } from './movie/movie.module.js';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
 import { ReviewModule } from './review/review.module.js';
 import { ActorModule } from './actor/actor.module.js';
 import { PrismaModule } from './common/prisma/prisma.module.js';
@@ -18,11 +17,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    // TypeOrmModule.forRootAsync({
-    //   imports: [ConfigModule],
-    //   useFactory: getTypeOrmConfig,
-    //   inject: [ConfigService],
-    // }),
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
     // then run `npx @nestjs/observe link` to write your key pair into .env.
@@ -35,9 +29,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     MovieModule,
     ReviewModule,
     ActorModule,
-    PrismaModule,
     AuthModule,
-    // TaskModule,
   ],
   controllers: [AppController],
   providers: [AppService],

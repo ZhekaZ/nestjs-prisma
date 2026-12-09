@@ -13,12 +13,10 @@ import { MovieService } from './movie.service.js';
 import { MovieRequestDto, MovieResponseDto } from './dto/movieRequestDto.js';
 import { Movie } from '../generated/prisma/client.js';
 import {
-  ApiHeader,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
-  ApiQuery,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -26,7 +24,6 @@ import {
 @ApiTags('Movie')
 @Controller({
   path: 'movies',
-  // host: ['127.0.0.1', '127.0.0.2'],
 })
 export class MovieController {
   constructor(private readonly movieService: MovieService) {}
@@ -50,33 +47,16 @@ export class MovieController {
     return this.movieService.create(dto);
   }
 
-  // @ApiHeader({
-  //   name: 'X-Auth-Token',
-  //   description: 'Auth Token',
-  // })
   @ApiParam({
     name: 'id',
     type: 'string',
     description: 'movie id',
   })
-  // @ApiQuery({
-  //   name: 'year',
-  //   type: 'number',
-  //   description: 'movie by year',
-  // })
   @ApiOperation({
     summary: 'Get movie by ID',
     description: 'Get movie details',
   })
-  // @ApiResponse({
-  //   status: HttpStatus.OK,
-  //   description: 'Successfully retrieve movie details',
-  // })
   @ApiOkResponse({ description: 'Successfully retrieve movie details' })
-  // @ApiResponse({
-  //   status: HttpStatus.NOT_FOUND,
-  //   description: 'Movie not found',
-  // })
   @ApiNotFoundResponse({
     description: 'Movie not found',
     example: {
@@ -106,28 +86,4 @@ export class MovieController {
   remove(@Param('id') id: string): Promise<string> {
     return this.movieService.delete(id);
   }
-
-  // @Get('headers')
-  // getHeaders(@Headers() headers: any) {
-  //   return headers;
-  // }
-  //
-  // @Get('user-agent')
-  // getUserAgent(@Headers('user-agent') userAgent: string) {
-  //   return userAgent;
-  // }
-  //
-  // @Get('request')
-  // getRequestDetails(@Req() req: Request) {
-  //   // @ts-ignore
-  //   const { method, url, headers, query, params } = req;
-  //
-  //   return { method, url, headers, query, params };
-  // }
-  //
-  // @Get('response')
-  // getResponseDetails(@Res() res: Response) {
-  //   // @ts-ignore
-  //   return res.status(201).json({ message: 'Hello Response' });
-  // }
 }

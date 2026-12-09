@@ -1,127 +1,127 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# nestjs-prisma
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A movie catalog REST API built with [NestJS](https://nestjs.com), [Prisma ORM](https://www.prisma.io) and PostgreSQL.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Features
 
-## Description
+- JWT authentication (access + refresh tokens, cookie-based refresh) with `argon2` password hashing
+- Movies, actors, reviews and movie posters, modelled with Prisma
+- Request validation (`class-validator`), a global response interceptor and an exception filter
+- Swagger / OpenAPI documentation
+- Observability via [NestJS Observe](https://observe.nestjs.com)
+- Unit and e2e tests with Vitest
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Tech stack
 
-## Project setup
+| Area          | Choice                                          |
+| ------------- | ----------------------------------------------- |
+| Framework     | NestJS 12 (ESM)                                 |
+| ORM           | Prisma 7 with the `@prisma/adapter-pg` driver   |
+| Database      | PostgreSQL (Docker Compose)                     |
+| Auth          | `@nestjs/jwt`, `@nestjs/passport`, `argon2`     |
+| Docs          | `@nestjs/swagger`                               |
+| Tests         | Vitest                                          |
+| Package mgr   | Bun                                             |
 
-```bash
-$ bun install
-```
+## Prerequisites
 
-## Compile and run the project
+- [Bun](https://bun.sh)
+- [Docker](https://www.docker.com) with Docker Compose
+
+## Getting started
 
 ```bash
-# development
-$ bun run start
+# 1. Install dependencies
+bun install
 
-# watch mode
-$ bun run start:dev
+# 2. Create your env file and fill in the values (see "Environment variables")
+cp .env.example .env
 
-# production mode
-$ bun run start:prod
+# 3. Start PostgreSQL
+docker compose up -d
+
+# 4. Generate the Prisma client and apply migrations
+bunx prisma generate
+bunx prisma migrate deploy
+
+# 5. Run the app
+bun run start:dev
 ```
 
-## Run tests
+The API listens on `http://localhost:3000` (or `PORT`). Swagger UI is available at `http://localhost:3000/docs`.
+
+## Environment variables
+
+| Variable                    | Description                                                       |
+| --------------------------- | ----------------------------------------------------------------- |
+| `NODE_ENV`                  | `development` or `production`                                     |
+| `PORT`                      | HTTP port (default `3000`)                                        |
+| `DATABASE_URL`              | PostgreSQL connection string used by Prisma                       |
+| `PRISMA_POSTGRES_USER`      | Database user for the `postgres` container                        |
+| `PRISMA_POSTGRES_PASSWORD`  | Database password for the `postgres` container                    |
+| `PRISMA_POSTGRES_DB`        | Database name for the `postgres` container                        |
+| `PRISMA_POSTGRES_PORT`      | Host port for the container (default `5434`)                      |
+| `JWT_SECRET`                | Secret used to sign JWTs                                          |
+| `JWT_ACCESS_TOKEN_TTL`      | Access token lifetime (for example `15m`)                         |
+| `JWT_REFRESH_TOKEN_TTL`     | Refresh token lifetime (for example `7d`)                         |
+| `COOKIE_DOMAIN`             | Domain for the refresh-token cookie (for example `localhost`)     |
+| `OBSERVE_APP_KEY`           | NestJS Observe app key (optional)                                 |
+| `OBSERVE_APP_SECRET`        | NestJS Observe app secret (optional)                              |
+
+Docker Compose starts a single PostgreSQL container, so your `DATABASE_URL` should look like:
+
+```
+postgresql://<PRISMA_POSTGRES_USER>:<PRISMA_POSTGRES_PASSWORD>@localhost:5434/<PRISMA_POSTGRES_DB>
+```
+
+## API overview
+
+Full, interactive documentation is served at `/docs`.
+
+| Resource | Endpoints                                                                                   |
+| -------- | ------------------------------------------------------------------------------------------- |
+| Auth     | `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `GET /auth/logout`, `GET /auth/@me` |
+| Movies   | `GET /movies`, `POST /movies`, `GET /movies/:id`, `PUT /movies/:id`, `DELETE /movies/:id`   |
+| Actors   | `POST /actors`                                                                              |
+| Reviews  | `POST /reviews`                                                                             |
+
+## Database
+
+The schema lives in `prisma/schema.prisma` (models: `User`, `Movie`, `MoviePoster`, `Review`, `Actor`; enum: `Genre`). The generated client is written to `src/generated/prisma`.
 
 ```bash
-# unit tests
-$ bun run test
+# Create and apply a new migration during development
+bunx prisma migrate dev --name <migration-name>
 
-# e2e tests
-$ bun run test:e2e
-
-# test coverage
-$ bun run test:cov
+# Regenerate the client after changing the schema
+bunx prisma generate
 ```
 
-## Deployment
+## Scripts
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ bun install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+| Command               | Description                    |
+| --------------------- | ------------------------------ |
+| `bun run start`       | Start the app                  |
+| `bun run start:dev`   | Start in watch mode            |
+| `bun run start:debug` | Start in debug + watch mode    |
+| `bun run build`       | Compile to `dist/`             |
+| `bun run start:prod`  | Run the compiled build         |
+| `bun run lint`        | Lint with oxlint               |
+| `bun run format`      | Format with Prettier           |
+| `bun run test`        | Unit tests                     |
+| `bun run test:cov`    | Unit tests with coverage       |
+| `bun run test:e2e`    | End-to-end tests               |
 
 ## Observability
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-This project is already instrumented. To connect it, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+The app is instrumented with [NestJS Observe](https://observe.nestjs.com) (traces, errors, logs and metrics). To connect it, run:
 
 ```bash
-$ npx @nestjs/observe link
+npx @nestjs/observe link
 ```
 
-It writes the app key and secret into `.env` and makes every `nest start` script (`start`, `start:dev`, `start:debug`) load it. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand: create an application and an API key at [observe.nestjs.com](https://observe.nestjs.com), and set the pair as `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment the app runs in.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+It writes `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` to `.env`. In production, set both variables in the environment instead.
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
-# nestjs-prisma
+UNLICENSED (private project).

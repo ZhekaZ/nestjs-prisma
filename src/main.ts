@@ -15,13 +15,9 @@ async function bootstrap() {
 
   app.useGlobalPipes(new ValidationPipe());
 
-  // app.setGlobalPrefix('api');
-
   app.useGlobalInterceptors(new ResponseInterceptor());
 
   app.useGlobalFilters(new AllExceptionsFilter());
-
-  // app.use(logger);
 
   setupSwagger(app);
 
