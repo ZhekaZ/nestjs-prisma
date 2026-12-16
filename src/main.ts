@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { AppModule, ObserveInstrument } from './app.module.js';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
@@ -17,11 +18,18 @@ async function bootstrap() {
 
   app.useGlobalInterceptors(new ResponseInterceptor());
 
-  app.useGlobalFilters(new AllExceptionsFilter());
+  app.useGlobalFilters(new AllExceptionsFilter(app.get(ConfigService)));
 
   setupSwagger(app);
 
-  await app.listen(process.env.PORT ?? 3000);
+  const origin = process.env.PORT ?? 3000;
+
+  // app.enableCors({
+  //   origin,
+  //   credentials: true,
+  // });
+
+  await app.listen(origin);
 }
 
 await bootstrap();
