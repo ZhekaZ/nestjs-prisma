@@ -14,6 +14,7 @@ import { getGraphQLConfig } from './common/config/graphql.config.js';
 import { ApolloDriver } from '@nestjs/apollo';
 import { AuthGqlModule } from './auth-gql/auth-gql.module.js';
 import { UserGqlModule } from './user-gql/user-gql.module.js';
+import { ChatModule } from './chat/chat.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -45,6 +46,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AuthModule,
     AuthGqlModule,
     UserGqlModule,
+    ChatModule,
   ],
   controllers: [AppController],
   providers: [AppService],
