@@ -137,3 +137,12 @@
 
     @@map("messages")
   }
+
+  model Artist {
+    id String @id @default(uuid(4))
+
+    name String
+    genre String
+
+    @@map("arists")
+  }

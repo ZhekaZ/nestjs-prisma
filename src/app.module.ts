@@ -15,6 +15,7 @@ import { ApolloDriver } from '@nestjs/apollo';
 import { AuthGqlModule } from './auth-gql/auth-gql.module.js';
 import { UserGqlModule } from './user-gql/user-gql.module.js';
 import { ChatModule } from './chat/chat.module.js';
+import { ArtistModule } from './artist/artist.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -47,6 +48,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AuthGqlModule,
     UserGqlModule,
     ChatModule,
+    ArtistModule,
   ],
   controllers: [AppController],
   providers: [AppService],
